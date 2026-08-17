@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Har Ghar Tiranga — The Tiranga Challenge | Class XII</title>
+<style>
+  :root{
+    --saffron:#FF9933;
+    --saffron-deep:#B35900;
+    --green:#128807;
+    --green-deep:#0A5C0A;
+    --navy:#0A1A33;
+    --navy-mid:#17335E;
+    --gold:#C9A05A;
+    --ink:#14161F;
+    --paper:#FFFDF9;
+    --bg:#FFFCF6;
+    --line:rgba(10,26,51,0.14);
+    --error:#B3452F;
+    --success:#0A5C0A;
+    --font-display:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+    --font-body:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+    --font-mono:Consolas,'SFMono-Regular',Menlo,'Courier New',monospace;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  button{font-family:inherit;}
+  input{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ---------- Tricolour rule motif ---------- */
+  .tri-rule{display:flex;gap:5px;align-items:center;margin:0 0 14px;}
+  .tri-rule span{width:20px;height:4px;border-radius:2px;}
+  .tri-rule span:nth-child(1){background:var(--saffron);}
+  .tri-rule span:nth-child(2){background:#fff;border:1px solid var(--line);}
+  .tri-rule span:nth-child(3){background:var(--green);}
+  .tri-rule.center{justify-content:center;}
+
+  /* ---------- Sticky progress ---------- */
+  .sticky-progress{
+    position:fixed;top:0;left:0;right:0;
+    display:flex;align-items:center;gap:14px;
+    background:var(--navy);
+    padding:10px 22px;
+    transform:translateY(-100%);
+    transition:transform .45s cubic-bezier(.4,0,.2,1);
+    z-index:500;
+  }
+  .sticky-progress.visible{transform:translateY(0);}
+  .sticky-progress-track{
+    flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;
+  }
+  .sticky-progress-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--saffron),#fff 50%,var(--green));
+    transition:width .5s ease;
+  }
+  .sticky-progress-label{
+    color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:92vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:100px 20px 70px;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-bg{position:absolute;inset:0;z-index:0;
+    background:
+      radial-gradient(ellipse 60% 50% at 14% 8%, rgba(255,153,51,.38), transparent 62%),
+      radial-gradient(ellipse 60% 50% at 88% 96%, rgba(18,136,7,.32), transparent 62%),
+      linear-gradient(180deg,#FFFDF9 0%,#FFFCF6 100%);
+  }
+  .hero-bg::after{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(135deg, rgba(10,26,51,0.03) 0 2px, transparent 2px 42px);
+  }
+  .hero-inner{position:relative;z-index:1;max-width:760px;display:flex;flex-direction:column;align-items:center;}
+
+  .badge{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--navy);
+    padding:8px 18px;
+    border-radius:999px;
+    margin-bottom:34px;
+  }
+
+  .hero-chakra-wrap{
+    width:clamp(120px,18vw,190px);
+    height:clamp(120px,18vw,190px);
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 12px 34px rgba(10,26,51,.16), 0 0 0 1px var(--line);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:30px;
+    padding:10px;
+  }
+  .hero-chakra-wrap svg{animation:spin 70s linear infinite;}
+
+  .hero-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.01em;
+    font-size:clamp(2.4rem,6vw,4.6rem);
+    color:var(--navy);
+    margin:0 0 14px;
+    line-height:1.05;
+  }
+  .hero-subtitle{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:clamp(1.1rem,2.4vw,1.5rem);
+    color:var(--saffron-deep);
+    margin:0 0 40px;
+  }
+  .scroll-cue{
+    text-decoration:none;
+    font-size:.85rem;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--navy);
+    border:1.5px solid var(--navy);
+    padding:12px 28px;
+    border-radius:999px;
+    transition:all .25s ease;
+    animation:bob 2.6s ease-in-out infinite;
+  }
+  .scroll-cue:hover{background:var(--navy);color:#fff;}
+
+  /* ---------- Intro / progress ---------- */
+  .intro{padding:90px 20px 70px;}
+  .intro-inner{max-width:680px;margin:0 auto;text-align:center;}
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--navy-mid);opacity:.8;margin:0 0 6px;
+  }
+  .intro h2{
+    font-family:var(--font-display);
+    font-size:clamp(1.7rem,3.4vw,2.3rem);
+    color:var(--ink);margin:0 0 20px;
+  }
+  .intro-text{font-size:1rem;color:var(--ink);opacity:.82;max-width:560px;margin:0 auto 44px;}
+
+  .progress-panel{
+    display:flex;align-items:center;gap:34px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:0 14px 40px rgba(10,26,51,.07);
+    padding:30px clamp(20px,4vw,40px);
+    text-align:left;
+  }
+  .progress-chakra-wrap{position:relative;width:110px;height:110px;flex:0 0 auto;}
+  .progress-chakra-wrap .count-overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--navy);
+  }
+  .progress-bar-wrap{flex:1;}
+  .progress-bar-track{height:12px;border-radius:8px;background:rgba(10,26,51,.08);overflow:hidden;}
+  .progress-bar-fill{
+    height:100%;width:0%;border-radius:8px;
+    background:linear-gradient(90deg,var(--saffron),#fff 50%,var(--green));
+    transition:width .6s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-bar-label{margin:10px 0 0;font-size:.9rem;font-weight:600;color:var(--ink);opacity:.75;}
+
+  /* ---------- Puzzles ---------- */
+  .puzzles{max-width:860px;margin:0 auto;padding:20px 20px 40px;display:flex;flex-direction:column;gap:46px;}
+
+  .puzzle-card{
+    background:var(--paper);
+    border-radius:22px;
+    border-top:5px solid var(--navy);
+    box-shadow:0 12px 32px rgba(10,26,51,.08);
+    padding:clamp(24px,4vw,42px);
+    transition:transform .3s ease, box-shadow .3s ease, background .5s ease;
+    position:relative;
+  }
+  .puzzle-card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(10,26,51,.12);}
+  .puzzle-card[data-accent="saffron"]{border-top-color:var(--saffron);}
+  .puzzle-card[data-accent="green"]{border-top-color:var(--green);}
+  .puzzle-card[data-accent="navy"]{border-top-color:var(--navy);}
+  .puzzle-card.correct{
+    background:linear-gradient(180deg,rgba(18,136,7,.06),var(--paper) 60%);
+    border-top-color:var(--green);
+  }
+  .puzzle-card.shake{animation:shake .45s ease;}
+
+  .puzzle-head{display:flex;align-items:flex-start;gap:20px;}
+  .puzzle-num{
+    font-family:var(--font-display);font-weight:700;
+    font-size:clamp(2rem,3.4vw,2.6rem);
+    color:var(--navy);opacity:.82;line-height:1;min-width:56px;
+  }
+  .puzzle-card[data-accent="saffron"] .puzzle-num{color:var(--saffron-deep);}
+  .puzzle-card[data-accent="green"] .puzzle-num{color:var(--green-deep);}
+  .puzzle-category{
+    font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink);opacity:.55;margin:0 0 5px;
+  }
+  .puzzle-title{font-family:var(--font-display);font-size:clamp(1.25rem,2vw,1.6rem);margin:0;color:var(--ink);}
+
+  .puzzle-body{margin-top:20px;}
+  .puzzle-clue,.puzzle-question{font-size:1rem;color:var(--ink);opacity:.9;margin:0 0 10px;}
+  .puzzle-question{font-weight:700;opacity:1;margin-top:14px;}
+  .puzzle-instruction{font-size:.92rem;color:var(--navy-mid);background:rgba(10,26,51,.05);
+    border-left:3px solid var(--navy-mid);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px;}
+
+  .cipher-block{
+    font-family:var(--font-mono);
+    background:var(--navy);color:#fff;
+    font-size:clamp(1.15rem,2.6vw,1.55rem);
+    letter-spacing:.1em;
+    text-align:center;
+    padding:18px 16px;
+    border-radius:14px;
+    margin:16px 0;
+    word-spacing:2px;
+  }
+
+  .calc-block{margin:16px 0;}
+  .calc-block p{
+    font-family:var(--font-mono);font-size:.95rem;
+    background:rgba(10,26,51,.05);padding:10px 16px;border-radius:9px;margin:8px 0;
+  }
+  .calc-word{font-weight:700;color:var(--navy);}
+
+  .clue-list{margin:14px 0;}
+  .clue-list p{margin:7px 0;padding-left:2px;font-size:.98rem;}
+
+  .ashoka-matrix{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    max-width:250px;margin:18px auto;
+  }
+  .m-cell{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;
+    font-family:var(--font-mono);font-size:1.25rem;font-weight:600;color:var(--navy);
+  }
+  .m-highlight{background:rgba(201,160,90,.22);border-color:var(--gold);color:var(--navy);font-weight:700;}
+
+  .choice-group{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px;}
+  .choice-chip{
+    position:relative;cursor:pointer;
+    border:1.5px solid var(--line);
+    padding:10px 20px;border-radius:999px;
+    font-weight:600;font-size:.94rem;
+    transition:all .2s ease;
+    background:var(--paper);
+  }
+  .choice-chip input{position:absolute;opacity:0;width:0;height:0;}
+  .choice-chip.selected{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .choice-chip:hover{border-color:var(--navy-mid);}
+
+  .answer-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;}
+  .answer-row input[type="text"]{
+    flex:1 1 200px;padding:13px 16px;border-radius:11px;
+    border:1.5px solid var(--line);font-size:1rem;background:#fff;color:var(--ink);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .answer-row input[type="text"]:focus{
+    outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(10,26,51,.1);
+  }
+  .answer-row input[type="text"]:disabled{background:rgba(10,26,51,.04);opacity:.7;}
+
+  .check-btn{
+    background:var(--navy);color:#fff;border:none;
+    padding:13px 28px;border-radius:11px;font-weight:700;font-size:.95rem;
+    cursor:pointer;transition:background .2s, transform .15s;
+    letter-spacing:.02em;
+  }
+  .check-btn:hover:not(:disabled){background:var(--navy-mid);transform:translateY(-1px);}
+  .check-btn:disabled{background:#d8d4c8;color:#8b8677;cursor:not-allowed;transform:none;}
+
+  .feedback{min-height:20px;margin:12px 0 0;font-size:.92rem;font-weight:700;}
+  .feedback.success{color:var(--success);}
+  .feedback.error{color:var(--error);}
+
+  .visually-hidden{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  /* ---------- Final challenge ---------- */
+  .final-challenge{padding:20px 20px 90px;}
+  .final-inner{
+    max-width:680px;margin:0 auto;text-align:center;
+    padding:clamp(34px,6vw,64px) clamp(24px,5vw,50px);
+    border-radius:26px;position:relative;overflow:hidden;
+    transition:background .7s ease, box-shadow .7s ease, border-color .5s ease;
+  }
+  .final-inner.locked{
+    background:var(--paper);border:1.5px dashed var(--line);
+  }
+  .final-inner.locked .lock-icon,
+  .final-inner.locked h2,
+  .final-inner.locked p{opacity:.5;}
+  .final-inner.unlocked{
+    background:linear-gradient(135deg,rgba(255,153,51,.9),var(--paper) 42%,rgba(18,136,7,.85));
+    border:1px solid var(--line);
+    box-shadow:0 24px 60px rgba(10,26,51,.18);
+  }
+  .final-inner.shake{animation:shake .45s ease;}
+  .final-inner.celebrate{animation:pulseGlow 1.4s ease;}
+
+  .lock-icon{font-size:2.4rem;margin-bottom:12px;}
+  .final-inner h2{font-family:var(--font-display);font-size:clamp(1.6rem,3.4vw,2.2rem);margin:0 0 12px;color:var(--navy);}
+  .final-locked-text{font-size:1rem;color:var(--ink);margin:0;}
+
+  .final-prompt{font-size:1rem;font-weight:600;color:var(--navy);margin:0 0 6px;}
+  .final-unlock-content .answer-row{justify-content:center;}
+  .final-unlock-content input[type="text"]{max-width:280px;text-align:center;font-weight:700;letter-spacing:.04em;}
+
+  .final-success .success-chakra{font-size:2.8rem;margin-bottom:8px;}
+  .success-title{
+    font-family:var(--font-display);font-size:clamp(1.7rem,4vw,2.5rem);
+    color:var(--navy);margin:6px 0 10px;
+  }
+  .success-score{font-size:1.05rem;color:var(--navy-mid);font-weight:600;}
+
+  /* ---------- Footer ---------- */
+  .site-footer{text-align:center;padding:50px 20px 60px;border-top:1px solid var(--line);}
+  .site-footer p{margin:0 0 16px;font-size:.9rem;color:var(--ink);opacity:.65;}
+  .reset-btn{
+    background:transparent;border:1.5px solid var(--navy);color:var(--navy);
+    padding:11px 26px;border-radius:999px;font-weight:700;cursor:pointer;
+    transition:all .2s ease;font-size:.9rem;
+  }
+  .reset-btn:hover{background:var(--navy);color:#fff;}
+
+  /* ---------- Chakra SVG parts ---------- */
+  .chakra-rim{fill:none;stroke:var(--navy);stroke-width:3;}
+  .chakra-hub{fill:var(--navy);}
+  .chakra-spoke{stroke:var(--navy);stroke-width:3;stroke-linecap:round;opacity:.32;transition:stroke .4s ease, opacity .4s ease;}
+  .chakra-spoke.lit{stroke:var(--gold);opacity:1;}
+
+  /* ---------- Keyframes ---------- */
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+  @keyframes shake{
+    10%,90%{transform:translateX(-1px);}
+    20%,80%{transform:translateX(3px);}
+    30%,50%,70%{transform:translateX(-6px);}
+    40%,60%{transform:translateX(6px);}
+  }
+  @keyframes pulseGlow{
+    0%{box-shadow:0 24px 60px rgba(10,26,51,.18);}
+    40%{box-shadow:0 24px 90px rgba(201,160,90,.55);}
+    100%{box-shadow:0 24px 60px rgba(10,26,51,.18);}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .hero-chakra-wrap svg,.scroll-cue,.puzzle-card,.final-inner{animation:none !important;}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:720px){
+    .progress-panel{flex-direction:column;text-align:center;}
+    .puzzle-head{gap:14px;}
+    .puzzle-num{min-width:44px;font-size:1.7rem;}
+    .answer-row{flex-direction:column;}
+    .answer-row .check-btn{width:100%;}
+    .sticky-progress{padding:9px 16px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="sticky-progress" id="stickyProgress" aria-hidden="true">
+    <div class="sticky-progress-track">
+      <div class="sticky-progress-fill" id="stickyFill"></div>
+    </div>
+    <span class="sticky-progress-label" id="stickyLabel">0 / 6</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <span class="badge">Class XII &nbsp;•&nbsp; Interactive Puzzle Challenge</span>
+      <div class="hero-chakra-wrap" aria-hidden="true">
+        <svg id="heroChakraSvg" viewBox="0 0 200 200" width="100%" height="100%"></svg>
+      </div>
+      <h1 class="hero-title">Har Ghar Tiranga</h1>
+      <p class="hero-subtitle">The Tiranga Challenge</p>
+      <a href="#intro" class="scroll-cue">Begin the Challenge ↓</a>
+    </div>
+  </header>
+
+  <section class="intro" id="intro">
+    <div class="intro-inner">
+      <p class="eyebrow">The Briefing</p>
+      <h2>Six Puzzles. One Nation's Pride.</h2>
+      <p class="intro-text">
+        In honour of Har Ghar Tiranga, your class must crack six puzzles that weave together
+        pattern reasoning, number systems, history and logic — each one a little harder than the
+        last. Solve all six to unlock the Final Challenge and complete the Tiranga Trail.
+      </p>
+      <div class="progress-panel">
+        <div class="progress-chakra-wrap">
+          <svg id="progressChakraSvg" viewBox="0 0 200 200" width="100%" height="100%"></svg>
+          <div class="count-overlay"><span id="progressCount">0</span>/6</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-bar-label"><span id="progressLabelCount">0</span> of 6 puzzles solved</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="puzzles">
+
+    <!-- PUZZLE 1 -->
+    <section class="puzzle-card" id="puzzle-1" data-accent="saffron">
+      <div class="puzzle-head">
+        <span class="puzzle-num">01</span>
+        <div>
+          <p class="puzzle-category">Pattern + Modular Reasoning</p>
+          <h3 class="puzzle-title">The Chakra Cipher</h3>
+        </div>
+      </div>
+      <div class="puzzle-body">
+        <p class="puzzle-clue">Decode the sequence below to reveal a word.</p>
+        <div class="cipher-block">23 – 8 – 23 – 25 – 17 – 6 – 6</div>
+        <p class="puzzle-instruction">
+          Apply the repeating reverse shifts <strong>−3, +1, −5, +2</strong>. Repeat the pattern
+          across all seven numbers, then repeat from the start of the pattern. Wrap around after 26
+          (A = 1 … Z = 26).
+        </p>
+        <label class="visually-hidden" for="input-1">Your answer for Puzzle 1</label>
+        <div class="answer-row">
+          <input type="text" id="input-1" placeholder="Enter the decoded word" autocomplete="off">
+          <button type="button" class="check-btn" id="check-1" onclick="checkPuzzle(1)">Check Answer</button>
+        </div>
+        <p class="feedback" id="feedback-1" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- PUZZLE 2 -->
+    <section class="puzzle-card" id="puzzle-2" data-accent="green">
+      <div class="puzzle-head">
+        <span class="puzzle-num">02</span>
+        <div>
+          <p class="puzzle-category">Number System</p>
+          <h3 class="puzzle-title">Tricolour Cryptogram</h3>
+        </div>
+      </div>
+      <div class="puzzle-body">
+        <p class="puzzle-clue">Using A = 1, B = 2, … Z = 26, find the total numeric value of the word below.</p>
+        <div class="cipher-block">TIRANGA</div>
+        <p class="puzzle-question">What is the total value of TIRANGA?</p>
+        <label class="visually-hidden" for="input-2">Your answer for Puzzle 2</label>
+        <div class="answer-row">
+          <input type="text" id="input-2" inputmode="numeric" placeholder="Enter the total" autocomplete="off">
+          <button type="button" class="check-btn" id="check-2" onclick="checkPuzzle(2)">Check Answer</button>
+        </div>
+        <p class="feedback" id="feedback-2" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- PUZZLE 3 -->
+    <section class="puzzle-card" id="puzzle-3" data-accent="navy">
+      <div class="puzzle-head">
+        <span class="puzzle-num">03</span>
+        <div>
+          <p class="puzzle-category">History + Logical Reasoning</p>
+          <h3 class="puzzle-title">Who Am I?</h3>
+        </div>
+      </div>
+      <div class="puzzle-body">
+        <div class="clue-list">
+          <p>• I led the Quit India Movement in 1942.</p>
+          <p>• My famous call was "Do or Die."</p>
+          <p>• I played a central role in India's freedom struggle.</p>
+        </div>
+        <p class="puzzle-question">Who am I?</p>
+        <label class="visually-hidden" for="input-3">Your answer for Puzzle 3</label>
+        <div class="answer-row">
+          <input type="text" id="input-3" placeholder="Enter the name" autocomplete="off">
+          <button type="button" class="check-btn" id="check-3" onclick="checkPuzzle(3)">Check Answer</button>
+        </div>
+        <p class="feedback" id="feedback-3" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- PUZZLE 4 -->
+    <section class="puzzle-card" id="puzzle-4" data-accent="saffron">
+      <div class="puzzle-head">
+        <span class="puzzle-num">04</span>
+        <div>
+          <p class="puzzle-category">Mathematics</p>
+          <h3 class="puzzle-title">Decode the Tiranga</h3>
+        </div>
+      </div>
+      <div class="puzzle-body">
+        <div class="calc-block">
+          <p><span class="calc-word">INDIA</span> = 9 + 14 + 4 + 9 + 1</p>
+          <p><span class="calc-word">FLAG</span> = 6 + 12 + 1 + 7</p>
+        </div>
+        <p class="puzzle-question">Calculate: Value of INDIA − Value of FLAG</p>
+        <label class="visually-hidden" for="input-4">Your answer for Puzzle 4</label>
+        <div class="answer-row">
+          <input type="text" id="input-4" inputmode="numeric" placeholder="Enter the value" autocomplete="off">
+          <button type="button" class="check-btn" id="check-4" onclick="checkPuzzle(4)">Check Answer</button>
+        </div>
+        <p class="feedback" id="feedback-4" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- PUZZLE 5 -->
+    <section class="puzzle-card" id="puzzle-5" data-accent="navy">
+      <div class="puzzle-head">
+        <span class="puzzle-num">05</span>
+        <div>
+          <p class="puzzle-category">Modular Arithmetic</p>
+          <h3 class="puzzle-title">The Ashoka Matrix</h3>
+        </div>
+      </div>
+      <div class="puzzle-body">
+        <p class="puzzle-clue">Study the 3×3 matrix below.</p>
+        <div class="ashoka-matrix" aria-label="3 by 3 matrix">
+          <div class="m-cell">8</div>
+          <div class="m-cell">1</div>
+          <div class="m-cell m-highlight">14</div>
+          <div class="m-cell">4</div>
+          <div class="m-cell m-highlight">9</div>
+          <div class="m-cell">18</div>
+          <div class="m-cell m-highlight">13</div>
+          <div class="m-cell">7</div>
+          <div class="m-cell m-highlight">6</div>
+        </div>
+        <p class="puzzle-instruction">
+          Take the centre, top-right, bottom-left and bottom-right values (highlighted). Add them
+          together, then reduce the result modulo 26. Convert the final number to a letter using
+          A = 1, B = 2, … Z = 26.
+        </p>
+        <label class="visually-hidden" for="input-5">Your answer for Puzzle 5</label>
+        <div class="answer-row">
+          <input type="text" id="input-5" maxlength="1" placeholder="Enter the letter" autocomplete="off">
+          <button type="button" class="check-btn" id="check-5" onclick="checkPuzzle(5)">Check Answer</button>
+        </div>
+        <p class="feedback" id="feedback-5" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- PUZZLE 6 -->
+    <section class="puzzle-card" id="puzzle-6" data-accent="green">
+      <div class="puzzle-head">
+        <span class="puzzle-num">06</span>
+        <div>
+          <p class="puzzle-category">Logic</p>
+          <h3 class="puzzle-title">Three Colours, Three Clues</h3>
+        </div>
+      </div>
+      <div class="puzzle-body">
+        <p class="puzzle-clue">Aarav, Diya and Kabir each chose a different colour — Saffron, White or Green.</p>
+        <div class="clue-list">
+          <p>• Aarav did not choose saffron.</p>
+          <p>• Diya chose neither white nor green.</p>
+          <p>• Kabir did not choose white.</p>
+        </div>
+        <p class="puzzle-question">Who chose GREEN?</p>
+        <div class="choice-group" role="radiogroup" aria-label="Who chose green">
+          <label class="choice-chip"><input type="radio" name="p6" value="AARAV"><span>Aarav</span></label>
+          <label class="choice-chip"><input type="radio" name="p6" value="DIYA"><span>Diya</span></label>
+          <label class="choice-chip"><input type="radio" name="p6" value="KABIR"><span>Kabir</span></label>
+        </div>
+        <div class="answer-row">
+          <button type="button" class="check-btn" id="check-6" onclick="checkPuzzle(6)">Check Answer</button>
+        </div>
+        <p class="feedback" id="feedback-6" aria-live="polite"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <section class="final-challenge">
+    <div class="final-inner locked" id="finalInner">
+      <div class="lock-icon" id="lockIcon" aria-hidden="true">🔒</div>
+      <h2>The Final Challenge</h2>
+      <p class="final-locked-text" id="finalLockedText">
+        Solve all six puzzles above to unlock the final keyword challenge.
+      </p>
+
+      <div class="final-unlock-content" id="finalUnlockContent" hidden>
+        <p class="final-prompt">Every puzzle led here. Enter the final keyword to complete the challenge:</p>
+        <label class="visually-hidden" for="finalInput">Final keyword</label>
+        <div class="answer-row">
+          <input type="text" id="finalInput" placeholder="Final keyword" autocomplete="off">
+          <button type="button" class="check-btn" id="finalCheckBtn" onclick="checkFinal()">Unlock</button>
+        </div>
+        <p class="feedback" id="finalFeedback" aria-live="polite"></p>
+      </div>
+
+      <div class="final-success" id="finalSuccess" hidden>
+        <div class="success-chakra" aria-hidden="true">🇮🇳</div>
+        <h2 class="success-title">Unlocked! Jai Hind!</h2>
+        <p class="success-score">Final Score: <strong>6 / 6</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>Har Ghar Tiranga — The Tiranga Challenge · Class XII</p>
+    <button type="button" class="reset-btn" onclick="resetChallenge()">Reset Challenge</button>
+  </footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var TOTAL_PUZZLES = 6;
+  var solved = [false,false,false,false,false,false];
+
+  var answers = {
+    1: { type:'text',  correct:['TIRANGA'] },
+    2: { type:'text',  correct:['70'] },
+    3: { type:'text',  correct:['MAHATMA GANDHI'] },
+    4: { type:'text',  correct:['11'] },
+    5: { type:'text',  correct:['P'] },
+    6: { type:'radio', name:'p6', correct:['KABIR'] }
+  };
+
+  function normalize(str){
+    return String(str || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  }
+
+  function restartAnimation(el, cls){
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function checkPuzzle(n){
+    if (solved[n-1]) return;
+
+    var cfg = answers[n];
+    var userVal;
+
+    if (cfg.type === 'radio'){
+      var sel = document.querySelector('input[name="' + cfg.name + '"]:checked');
+      userVal = sel ? sel.value : '';
+    } else {
+      userVal = document.getElementById('input-' + n).value;
+    }
+
+    var norm = normalize(userVal);
+    var card = document.getElementById('puzzle-' + n);
+    var feedback = document.getElementById('feedback-' + n);
+    var btn = document.getElementById('check-' + n);
+
+    if (!norm){
+      feedback.textContent = 'Please enter an answer.';
+      feedback.classList.remove('success');
+      feedback.classList.add('error');
+      restartAnimation(card, 'shake');
+      return;
+    }
+
+    if (cfg.correct.indexOf(norm) !== -1){
+      solved[n-1] = true;
+      card.classList.remove('shake');
+      card.classList.add('correct');
+      feedback.textContent = '✓ Correct!';
+      feedback.classList.remove('error');
+      feedback.classList.add('success');
+      btn.disabled = true;
+
+      if (cfg.type === 'radio'){
+        document.querySelectorAll('input[name="' + cfg.name + '"]').forEach(function(r){ r.disabled = true; });
+      } else {
+        document.getElementById('input-' + n).disabled = true;
+      }
+
+      updateProgress();
+    } else {
+      feedback.textContent = 'Not quite — check your working and try again.';
+      feedback.classList.remove('success');
+      feedback.classList.add('error');
+      restartAnimation(card, 'shake');
+    }
+  }
+
+  function updateProgress(){
+    var count = solved.filter(Boolean).length;
+
+    document.getElementById('progressCount').textContent = count;
+    document.getElementById('progressLabelCount').textContent = count;
+
+    var pct = Math.round((count / TOTAL_PUZZLES) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('stickyFill').style.width = pct + '%';
+    document.getElementById('stickyLabel').textContent = count + ' / ' + TOTAL_PUZZLES;
+
+    updateChakraLit(count);
+
+    if (count === TOTAL_PUZZLES){
+      unlockFinal();
+    }
+  }
+
+  /* ---------- Ashoka Chakra builder ---------- */
+  function buildChakra(svgId, spokeCount){
+    var svg = document.getElementById(svgId);
+    if (!svg) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    var cx = 100, cy = 100, outerR = 88, innerR = 32, hubR = 13;
+
+    var rim = document.createElementNS(ns, 'circle');
+    rim.setAttribute('cx', cx); rim.setAttribute('cy', cy); rim.setAttribute('r', outerR);
+    rim.setAttribute('class', 'chakra-rim');
+    svg.appendChild(rim);
+
+    for (var i = 0; i < spokeCount; i++){
+      var angle = (i * (360 / spokeCount) - 90) * Math.PI / 180;
+      var x1 = cx + innerR * Math.cos(angle);
+      var y1 = cy + innerR * Math.sin(angle);
+      var x2 = cx + outerR * Math.cos(angle);
+      var y2 = cy + outerR * Math.sin(angle);
+      var line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('class', 'chakra-spoke');
+      line.setAttribute('data-index', i);
+      svg.appendChild(line);
+    }
+
+    var hub = document.createElementNS(ns, 'circle');
+    hub.setAttribute('cx', cx); hub.setAttribute('cy', cy); hub.setAttribute('r', hubR);
+    hub.setAttribute('class', 'chakra-hub');
+    svg.appendChild(hub);
+  }
+
+  function updateChakraLit(count){
+    var spokesPerPuzzle = 24 / TOTAL_PUZZLES;
+    var litCount = count * spokesPerPuzzle;
+    var spokes = document.querySelectorAll('#progressChakraSvg .chakra-spoke');
+    spokes.forEach(function(line){
+      var idx = parseInt(line.getAttribute('data-index'), 10);
+      if (idx < litCount) line.classList.add('lit');
+      else line.classList.remove('lit');
+    });
+  }
+
+  /* ---------- Final challenge ---------- */
+  function unlockFinal(){
+    var inner = document.getElementById('finalInner');
+    if (inner.classList.contains('unlocked')) return;
+    inner.classList.remove('locked');
+    inner.classList.add('unlocked');
+    document.getElementById('finalLockedText').hidden = true;
+    document.getElementById('lockIcon').hidden = true;
+    document.getElementById('finalUnlockContent').hidden = false;
+  }
+
+  function checkFinal(){
+    var val = normalize(document.getElementById('finalInput').value);
+    var feedback = document.getElementById('finalFeedback');
+    var inner = document.getElementById('finalInner');
+
+    if (!val){
+      feedback.textContent = 'Enter the keyword to unlock.';
+      feedback.classList.add('error');
+      feedback.classList.remove('success');
+      return;
+    }
+
+    if (val === 'TIRANGA' || val === 'HAR GHAR TIRANGA'){
+      document.getElementById('finalUnlockContent').hidden = true;
+      document.getElementById('finalSuccess').hidden = false;
+      restartAnimation(inner, 'celebrate');
+      launchConfetti();
+    } else {
+      feedback.textContent = 'Not the correct keyword — think about the challenge title.';
+      feedback.classList.add('error');
+      feedback.classList.remove('success');
+      restartAnimation(inner, 'shake');
+    }
+  }
+
+  /* ---------- Confetti ---------- */
+  function launchConfetti(){
+    var canvas = document.createElement('canvas');
+    canvas.style.position = 'fixed';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '9999';
+    document.body.appendChild(canvas);
+
+    var ctx = canvas.getContext('2d');
+    function resize(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var colors = ['#FF9933', '#FFFFFF', '#128807', '#C9A05A', '#0A1A33'];
+    var particles = [];
+    var count = 150;
+
+    for (var i = 0; i < count; i++){
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.6,
+        r: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 2 + Math.random() * 3,
+        speedX: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        rotSpeed: -6 + Math.random() * 12,
+        shape: Math.random() > 0.5 ? 'rect' : 'circle'
+      });
+    }
+
+    var frame = 0;
+    var maxFrames = 380;
+
+    function animate(){
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(function(p){
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.rot += p.rotSpeed;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'rect'){
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      if (frame < maxFrames){
+        requestAnimationFrame(animate);
+      } else {
+        window.removeEventListener('resize', resize);
+        canvas.remove();
+      }
+    }
+    animate();
+  }
+
+  /* ---------- Reset ---------- */
+  function resetChallenge(){
+    solved = [false,false,false,false,false,false];
+
+    for (var n = 1; n <= 6; n++){
+      var card = document.getElementById('puzzle-' + n);
+      card.classList.remove('correct', 'shake');
+
+      var feedback = document.getElementById('feedback-' + n);
+      feedback.textContent = '';
+      feedback.classList.remove('success', 'error');
+
+      var btn = document.getElementById('check-' + n);
+      btn.disabled = false;
+
+      var cfg = answers[n];
+      if (cfg.type === 'radio'){
+        document.querySelectorAll('input[name="' + cfg.name + '"]').forEach(function(r){
+          r.disabled = false;
+          r.checked = false;
+          r.closest('.choice-chip').classList.remove('selected');
+        });
+      } else {
+        var input = document.getElementById('input-' + n);
+        input.value = '';
+        input.disabled = false;
+      }
+    }
+
+    var inner = document.getElementById('finalInner');
+    inner.classList.remove('unlocked', 'celebrate', 'shake');
+    inner.classList.add('locked');
+    document.getElementById('finalLockedText').hidden = false;
+    document.getElementById('lockIcon').hidden = false;
+    document.getElementById('finalUnlockContent').hidden = true;
+    document.getElementById('finalSuccess').hidden = true;
+    document.getElementById('finalInput').value = '';
+    document.getElementById('finalFeedback').textContent = '';
+    document.getElementById('finalFeedback').classList.remove('success','error');
+
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Init ---------- */
+  document.addEventListener('DOMContentLoaded', function(){
+    buildChakra('heroChakraSvg', 24);
+    buildChakra('progressChakraSvg', 24);
+    updateProgress();
+
+    document.querySelectorAll('.answer-row input[type="text"]').forEach(function(input){
+      input.addEventListener('keydown', function(e){
+        if (e.key === 'Enter'){
+          e.preventDefault();
+          var row = input.closest('.answer-row');
+          var btn = row ? row.querySelector('button') : null;
+          if (btn && !btn.disabled) btn.click();
+        }
+      });
+    });
+
+    document.querySelectorAll('.choice-chip input[type="radio"]').forEach(function(radio){
+      radio.addEventListener('change', function(){
+        document.querySelectorAll('input[name="' + radio.name + '"]').forEach(function(r){
+          r.closest('.choice-chip').classList.toggle('selected', r.checked);
+        });
+      });
+    });
+
+    var hero = document.querySelector('.hero');
+    var sticky = document.getElementById('stickyProgress');
+    if (hero && sticky && 'IntersectionObserver' in window){
+      var obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (entry.isIntersecting){ sticky.classList.remove('visible'); }
+          else { sticky.classList.add('visible'); }
+        });
+      }, { threshold: 0 });
+      obs.observe(hero);
+    }
+  });
+
+  // Expose functions used by inline onclick handlers
+  window.checkPuzzle = checkPuzzle;
+  window.checkFinal = checkFinal;
+  window.resetChallenge = resetChallenge;
+
+})();
+</script>
+
+</body>
+</html>
